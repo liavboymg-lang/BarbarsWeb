@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקצה החותך – קביעת תור</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* --- משתנים ועיצוב בסיסי --- */
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #f9f9f9 0%, #e0e0e0 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-primary: #1a1a1a;
+            --text-secondary: #4b5563;
+            --gold-primary: #d4af37;
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --input-border: #e5e7eb;
+        }
+
+        .dark-mode {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000000 100%);
+            --card-bg: rgba(20, 20, 20, 0.75);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --input-bg: rgba(0, 0, 0, 0.5);
+            --input-border: #374151;
+        }
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
+            transition: all 0.5s ease;
+            min-height: 100vh;
+        }
+
+        /* --- כרטיס זכוכית --- */
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        /* --- כפתור חזרה לבית --- */
+        .btn-home {
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+        .btn-home:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* --- שדות קלט --- */
+        .custom-input {
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .custom-input:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+            outline: none;
+        }
+
+        /* --- כפתורי משבצות זמן --- */
+        .slot-btn {
+            background: transparent;
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .slot-btn:hover:not(:disabled) {
+            border-color: var(--gold-primary);
+            color: var(--gold-primary);
+        }
+        .slot-btn.selected {
+            background: var(--gold-primary);
+            color: #000;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* --- כפתור ראשי --- */
+        .btn-main {
+            background: linear-gradient(135deg, #d4af37 0%, #c5a028 100%);
+            color: #000;
+            font-weight: 800;
+            transition: all 0.3s ease;
+        }
+        .btn-main:hover:not(:disabled) {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-main:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+        }
+
+        .gold-text { color: var(--gold-primary); }
+        .validation-field { border-color: #ef4444 !important; }
+        .error-msg { color: #ef4444; font-size: 0.8rem; height: 1.2rem; margin-top: 0.25rem; }
+
+        /* --- מודל --- */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            display: none; justify-content: center; align-items: center; z-index: 50;
+            backdrop-filter: blur(5px);
+        }
+    </style>
+</head>
+<body class="dark-mode flex flex-col items-center py-8 px-4">
+
+    <div class="w-full max-w-xl flex justify-between items-center mb-6">
+        <a href="index.html" class="btn-home px-4 py-2 rounded-lg font-bold flex items-center gap-2 text-sm">
+            <i class="fas fa-home"></i> חזרה לבית
+        </a>
+        
+        <button id="modeToggleBtn" class="bg-gray-800/50 hover:bg-gray-700 text-white px-4 py-2 rounded-full text-sm transition-colors border border-gray-600">
+            <i class="fas fa-sun ml-1"></i> מצב בהיר
+        </button>
+    </div>
+
+    <div class="glass-panel w-full max-w-xl p-8 rounded-2xl relative animate-[fadeIn_0.5s_ease-out]">
+        
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-[#d4af37] text-[#d4af37] mb-4 bg-black/20">
+                <i class="fas fa-cut text-2xl"></i>
+            </div>
+            <h1 class="text-4xl font-extrabold gold-text tracking-wide">קביעת תור</h1>
+            <p class="text-sm opacity-60 mt-2">שריין את המקום שלך בסטייל</p>
+        </div>
+
+        <form id="appointmentForm" class="space-y-5">
+            <div class="grid grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-bold mb-2 opacity-80">שם מלא</label>
+                    <input type="text" id="fullName" placeholder="לדוגמה: ישראל ישראלי" class="custom-input w-full p-3 rounded-lg" required>
+                    <p id="fullNameError" class="error-msg"></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2 opacity-80">טלפון</label>
+                    <input type="tel" id="phone" placeholder="05X-XXXXXXX" class="custom-input w-full p-3 rounded-lg" required pattern="^05[0-9]{8}$">
+                    <p id="phoneError" class="error-msg"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-bold mb-2 opacity-80">ספר מועדף</label>
+                    <select id="barber" class="custom-input w-full p-3 rounded-lg cursor-pointer" required>
+                        <option value="">בחר ספר</option>
+                        <option value="אדם">אדם (תספורות)</option>
+                        <option value="ג'יי">ג'יי (זקנים)</option>
+                    </select>
+                    <p id="barberError" class="error-msg"></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2 opacity-80">סוג שירות</label>
+                    <select id="service" class="custom-input w-full p-3 rounded-lg cursor-pointer" required>
+                        <option value="">בחר שירות</option>
+                        <option value="תספורת גברים (45 דק')">תספורת (45 דק')</option>
+                        <option value="זקן ועיצוב (30 דק')">זקן (30 דק')</option>
+                        <option value="תספורת וזקן (75 דק')">משולב (75 דק')</option>
+                    </select>
+                    <p id="serviceError" class="error-msg"></p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold mb-2 opacity-80">תאריך</label>
+                <input type="date" id="date" class="custom-input w-full p-3 rounded-lg cursor-pointer" required>
+                <p id="dateError" class="error-msg"></p>
+            </div>
+
+            <div class="pt-4 border-t border-gray-700/30">
+                <div class="flex justify-between items-end mb-3">
+                    <label class="block text-lg font-bold gold-text">שעות פנויות</label>
+                    <span id="slotDurationText" class="text-xs px-2 py-1 rounded bg-gray-500/20">-- דק'</span>
+                </div>
+                
+                <p id="availableSlotsMessage" class="text-sm opacity-60 mb-2 min-h-[20px]"></p>
+                <div id="slotsContainer">
+                    </div>
+                <p id="timeError" class="error-msg"></p>
+            </div>
+
+            <input type="hidden" id="selectedTime" value="">
+            
+            <button type="submit" id="bookBtn" class="btn-main w-full p-4 rounded-xl text-lg mt-4 shadow-lg" disabled>
+                אישור וקביעת תור <i class="fas fa-check ml-2"></i>
+            </button>
+        </form>
+
+        <div id="message" class="text-center mt-6 p-4 rounded-lg hidden bg-green-900/30 border border-green-600/50"></div>
+    </div>
+
+    <div class="glass-panel w-full max-w-xl p-8 rounded-2xl shadow-lg mt-8">
+        <h2 class="text-2xl font-bold gold-text mb-6 flex items-center gap-2">
+            <i class="fas fa-history"></i> התורים שלי
+        </h2>
+        <div id="myAppointmentsList" class="space-y-3">
+            <p class="text-center opacity-50 py-4">אין תורים קבועים במכשיר זה.</p>
+        </div>
+    </div>
+
+    <div class="mt-8 mb-4 opacity-40 hover:opacity-100 transition-opacity duration-300">
+        <a href="dashboard.html" class="text-sm flex items-center justify-center gap-2 hover:text-[#d4af37]">
+            <i class="fas fa-lock"></i> כניסת צוות (Admin)
+        </a>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="bg-[#1a1a1a] p-8 rounded-xl text-center max-w-sm w-full border border-[#d4af37] shadow-2xl mx-4">
+            <i class="fas fa-exclamation-triangle text-4xl text-yellow-500 mb-4"></i>
+            <h3 class="text-white text-2xl font-bold mb-2">ביטול תור</h3>
+            <p class="text-gray-400 mb-6" id="modalAppointmentDetails">האם אתה בטוח?</p>
+            <div class="flex flex-col gap-3">
+                <button id="confirmDeleteBtn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition-colors">כן, בטל את התור</button>
+                <button id="cancelDeleteBtn" class="bg-transparent border border-gray-600 text-gray-400 hover:text-white hover:border-white font-bold py-2 px-4 rounded-lg transition-colors">חזור</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- קוד JavaScript (זהה למקורי, ללא שינוי לוגיקה) ---
+        
+        const fullNameInput = document.getElementById('fullName');
+        const phoneInput = document.getElementById('phone');
+        const barberSelect = document.getElementById('barber');
+        const serviceSelect = document.getElementById('service');
+        const dateInput = document.getElementById('date');
+        const selectedTimeInput = document.getElementById('selectedTime');
+        const bookBtn = document.getElementById('bookBtn');
+        const message = document.getElementById('message');
+        const myAppointmentsList = document.getElementById('myAppointmentsList');
+        const slotsContainer = document.getElementById('slotsContainer');
+        const availableSlotsMessage = document.getElementById('availableSlotsMessage');
+        const slotDurationText = document.getElementById('slotDurationText');
+        const deleteModal = document.getElementById('deleteModal');
+        const body = document.body;
+
+        const BARBER_CONFIG = {
+            'אדם': { daysOff: [6], lunchStart: '13:00', lunchEnd: '13:45' },
+            'ג\'יי': { daysOff: [2, 6], lunchStart: '14:00', lunchEnd: '14:30' }
+        };
+        const OPENING_HOUR = 9; const CLOSING_HOUR = 20;
+        const SLOT_DURATION_MAP = { 'תספורת גברים (45 דק\')': 45, 'זקן ועיצוב (30 דק\')': 30, 'תספורת וזקן (75 דק\')': 75 };
+        const DEFAULT_SLOT_DURATION = 45;
+
+        const today = new Date();
+        dateInput.setAttribute('min', today.toISOString().split('T')[0]);
+        dateInput.value = today.toISOString().split('T')[0];
+
+        function handleUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const barberParam = urlParams.get('barber');
+            const serviceParam = urlParams.get('service');
+            if (barberParam) {
+                for (let i = 0; i < barberSelect.options.length; i++) {
+                    if (barberSelect.options[i].value.includes(barberParam)) { barberSelect.selectedIndex = i; break; }
+                }
+            }
+            if (serviceParam) {
+                for (let i = 0; i < serviceSelect.options.length; i++) {
+                    if (serviceSelect.options[i].value.includes(serviceParam)) { serviceSelect.selectedIndex = i; break; }
+                }
+            }
+            if (barberParam || serviceParam) generateAvailableSlots();
+        }
+
+        function minutesToTimeStr(minutes) {
+            const h = Math.floor(minutes / 60).toString().padStart(2, '0');
+            const m = (minutes % 60).toString().padStart(2, '0');
+            return `${h}:${m}`;
+        }
+        function timeStrToMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function generateAvailableSlots() {
+            const selectedBarber = barberSelect.value;
+            const selectedDate = dateInput.value;
+            const selectedService = serviceSelect.value;
+            const durationMinutes = SLOT_DURATION_MAP[selectedService] || DEFAULT_SLOT_DURATION;
+            
+            slotDurationText.textContent = `${durationMinutes} דק'`;
+            slotsContainer.innerHTML = ''; availableSlotsMessage.textContent = '';
+            document.getElementById('timeError').textContent = ''; bookBtn.disabled = true;
+
+            if (!selectedBarber || !selectedDate) { availableSlotsMessage.textContent = 'אנא בחר ספר ותאריך לצפייה בשעות.'; return; }
+
+            const dateObj = new Date(selectedDate);
+            const dayOfWeek = dateObj.getDay();
+            const barberKey = Object.keys(BARBER_CONFIG).find(key => selectedBarber.includes(key));
+            const barberConfig = BARBER_CONFIG[barberKey];
+
+            if (barberConfig && barberConfig.daysOff.includes(dayOfWeek)) {
+                availableSlotsMessage.textContent = `הספר אינו עובד ביום זה.`; availableSlotsMessage.classList.add('text-red-500'); return;
+            } else availableSlotsMessage.classList.remove('text-red-500');
+
+            const bookedAppointments = JSON.parse(localStorage.getItem('bookings') || '[]').filter(b => b.barber === selectedBarber && b.date === selectedDate);
+            let currentTime = timeStrToMinutes(`${OPENING_HOUR}:00`);
+            const endTime = timeStrToMinutes(`${CLOSING_HOUR}:00`);
+            const lunchStart = barberConfig ? timeStrToMinutes(barberConfig.lunchStart) : -1;
+            const lunchEnd = barberConfig ? timeStrToMinutes(barberConfig.lunchEnd) : -1;
+            const slotsGroups = { morning: [], noon: [], evening: [] };
+            let foundSlots = false;
+
+            while (currentTime + durationMinutes <= endTime) {
+                const slotStartStr = minutesToTimeStr(currentTime);
+                const slotEndMinutes = currentTime + durationMinutes;
+                const slotDateTime = new Date(`${selectedDate}T${slotStartStr}`);
+                
+                if (slotDateTime < new Date()) { currentTime += 15; continue; }
+
+                let inLunch = false;
+                if (lunchStart !== -1) {
+                    if ((currentTime >= lunchStart && currentTime < lunchEnd) || (slotEndMinutes > lunchStart && slotEndMinutes <= lunchEnd)) inLunch = true;
+                }
+
+                let isBooked = false;
+                for (const booking of bookedAppointments) {
+                    const bStart = timeStrToMinutes(booking.time);
+                    const bDuration = SLOT_DURATION_MAP[booking.service] || DEFAULT_SLOT_DURATION;
+                    const bEnd = bStart + bDuration;
+                    if ((bStart >= currentTime && bStart < slotEndMinutes) || (currentTime >= bStart && currentTime < bEnd)) { isBooked = true; break; }
+                }
+
+                if (!isBooked && !inLunch) {
+                    const hour = Math.floor(currentTime / 60);
+                    if (hour < 12) slotsGroups.morning.push(slotStartStr);
+                    else if (hour < 16) slotsGroups.noon.push(slotStartStr);
+                    else slotsGroups.evening.push(slotStartStr);
+                    foundSlots = true;
+                }
+                currentTime += 15;
+            }
+
+            if (!foundSlots) availableSlotsMessage.textContent = 'לא נמצאו תורים פנויים לתאריך זה.';
+            else renderSlotsByGroups(slotsGroups);
+        }
+
+        function renderSlotsByGroups(groups) {
+            const createGroupHTML = (title, slots, icon) => {
+                if (slots.length === 0) return '';
+                const grid = slots.map(time => `<button type="button" class="slot-btn" onclick="selectTime(this, '${time}')">${time}</button>`).join('');
+                return `<div class="mb-5"><h4 class="text-[#d4af37] text-sm font-bold mb-2 flex items-center border-b border-gray-700/50 pb-1"><i class="${icon} ml-2"></i>${title}</h4><div class="grid grid-cols-4 gap-3">${grid}</div></div>`;
+            };
+            let html = createGroupHTML('בוקר', groups.morning, 'fas fa-coffee') + createGroupHTML('צהריים', groups.noon, 'fas fa-sun') + createGroupHTML('ערב', groups.evening, 'fas fa-moon');
+            slotsContainer.innerHTML = html;
+        }
+
+        // חשוב: הגדרת הפונקציה ב-Global Scope עבור הכפתורים הנוצרים דינמית
+        window.selectTime = function(btn, time) {
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected'); selectedTimeInput.value = time;
+            bookBtn.disabled = false; document.getElementById('timeError').textContent = '';
+        }
+
+        window.sendWhatsApp = function(phone, fullName, date, time, barber) {
+            const message = `היי ${fullName}, נקבע לך תור ב"הקצה החותך" אצל ${barber} בתאריך ${date} בשעה ${time}.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function validateField(input, errorElement, msg) {
+            if (!input.value || (input.type === 'tel' && !input.value.match(input.pattern))) {
+                input.classList.add('validation-field'); errorElement.textContent = msg; return false;
+            }
+            input.classList.remove('validation-field'); errorElement.textContent = ''; return true;
+        }
+
+        function renderMyAppointments() {
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            myAppointmentsList.innerHTML = '';
+            if (bookings.length === 0) { myAppointmentsList.innerHTML = '<p class="text-center opacity-50 mt-4">אין תורים קבועים.</p>'; return; }
+            
+            bookings.sort((a, b) => new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
+            bookings.forEach((b, index) => {
+                const item = document.createElement('div');
+                item.className = 'flex justify-between items-center p-4 bg-black/10 rounded-lg border border-gray-600/30 hover:border-[#d4af37]/50 transition-colors';
+                
+                item.innerHTML = `
+                <div>
+                    <p class="font-bold text-[#d4af37] text-lg">${b.fullName}</p>
+                    <div class="text-sm opacity-80 mt-1 flex gap-3">
+                        <span><i class="fas fa-calendar-day ml-1"></i>${b.date}</span>
+                        <span><i class="fas fa-clock ml-1"></i>${b.time}</span>
+                    </div>
+                    <p class="text-xs opacity-60 mt-1">${b.service} אצל ${b.barber}</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="w-10 h-10 rounded-full bg-green-900/30 text-green-500 hover:bg-green-500 hover:text-white transition-all flex items-center justify-center" onclick="sendWhatsApp('${b.phone}', '${b.fullName}', '${b.date}', '${b.time}', '${b.barber}')"><i class="fab fa-whatsapp text-xl"></i></button>
+                    <button class="w-10 h-10 rounded-full bg-red-900/30 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center" onclick="confirmDelete(${index})"><i class="fas fa-trash-alt"></i></button>
+                </div>`;
+                myAppointmentsList.appendChild(item);
+            });
+        }
+
+        document.getElementById('appointmentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            let isValid = true;
+            isValid &= validateField(fullNameInput, document.getElementById('fullNameError'), 'חובה למלא שם');
+            isValid &= validateField(phoneInput, document.getElementById('phoneError'), 'מספר לא תקין');
+            isValid &= validateField(barberSelect, document.getElementById('barberError'), 'בחר ספר');
+            isValid &= validateField(dateInput, document.getElementById('dateError'), 'בחר תאריך');
+            if (!selectedTimeInput.value) { document.getElementById('timeError').textContent = 'בחר שעה'; isValid = false; }
+            if (!isValid) return;
+
+            const newBooking = { fullName: fullNameInput.value, phone: phoneInput.value, barber: barberSelect.value, service: serviceSelect.value, date: dateInput.value, time: selectedTimeInput.value };
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            bookings.push(newBooking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            localStorage.setItem('userFullName', fullNameInput.value); localStorage.setItem('userPhone', phoneInput.value);
+
+            message.innerHTML = `<div class="text-green-400 font-bold mb-2 text-xl">התור נקבע בהצלחה! <i class="fas fa-check-circle"></i></div><button onclick="sendWhatsApp('${newBooking.phone}', '${newBooking.fullName}', '${newBooking.date}', '${newBooking.time}', '${newBooking.barber}')" class="text-sm bg-green-600 text-white px-4 py-2 rounded-full hover:bg-green-500 shadow-lg"><i class="fab fa-whatsapp"></i> שלח אישור לווצאפ</button>`;
+            message.classList.remove('hidden');
+            renderMyAppointments(); generateAvailableSlots(); selectedTimeInput.value = ''; bookBtn.disabled = true;
+            document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+        });
+
+        [barberSelect, serviceSelect, dateInput].forEach(el => el.addEventListener('change', generateAvailableSlots));
+
+        let deleteIndex = -1;
+        window.confirmDelete = function(index) {
+            deleteIndex = index;
+            const b = JSON.parse(localStorage.getItem('bookings'))[index];
+            document.getElementById('modalAppointmentDetails').textContent = `${b.barber}, ${b.date} בשעה ${b.time}`;
+            deleteModal.style.display = 'flex';
+        }
+        document.getElementById('confirmDeleteBtn').onclick = () => {
+            const bookings = JSON.parse(localStorage.getItem('bookings'));
+            bookings.splice(deleteIndex, 1);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            renderMyAppointments(); generateAvailableSlots(); deleteModal.style.display = 'none';
+        };
+        document.getElementById('cancelDeleteBtn').onclick = () => deleteModal.style.display = 'none';
+
+        const modeBtn = document.getElementById('modeToggleBtn');
+        modeBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            localStorage.setItem('mode', isDark ? 'dark' : 'light');
+            modeBtn.innerHTML = isDark ? '<i class="fas fa-sun ml-1"></i> מצב בהיר' : '<i class="fas fa-moon ml-1"></i> מצב כהה';
+            renderMyAppointments();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Default to dark mode if not set
+            if (!localStorage.getItem('mode')) localStorage.setItem('mode', 'dark');
+            
+            if (localStorage.getItem('mode') === 'dark') {
+                body.classList.add('dark-mode');
+                modeBtn.innerHTML = '<i class="fas fa-sun ml-1"></i> מצב בהיר';
+            } else {
+                body.classList.remove('dark-mode');
+                modeBtn.innerHTML = '<i class="fas fa-moon ml-1"></i> מצב כהה';
+            }
+
+            if (localStorage.getItem('userFullName')) fullNameInput.value = localStorage.getItem('userFullName');
+            if (localStorage.getItem('userPhone')) phoneInput.value = localStorage.getItem('userPhone');
+            handleUrlParams(); renderMyAppointments();
+        });
+    </script>
+</body>
+</html>

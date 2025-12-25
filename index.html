@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הקצה החותך - ברברשופ פרימיום</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: '#d4af37',
+                        darkGold: '#b49021',
+                        darkBg: '#0a0a0a',
+                        cardDark: '#1a1a1a'
+                    },
+                    fontFamily: {
+                        sans: ['Assistant', 'sans-serif'],
+                        heading: ['Rubik', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom CSS & Accessibility Overrides */
+        :root { --base-size: 100%; }
+        html { scroll-behavior: smooth; font-size: var(--base-size); }
+        body { transition: background-color 0.5s, color 0.5s; }
+
+        /* נגישות */
+        body.high-contrast { filter: contrast(170%); background-color: black !important; color: white !important; }
+        body.high-contrast * { background-color: black !important; color: yellow !important; border-color: yellow !important; box-shadow: none !important; }
+        body.high-contrast img { filter: grayscale(100%) contrast(150%); }
+        body.highlight-links a, body.highlight-links button { text-decoration: underline !important; outline: 2px solid #ffff00 !important; outline-offset: 2px; }
+        body.readable-font * { font-family: Arial, sans-serif !important; letter-spacing: 0.05em; line-height: 1.6; }
+
+        /* אנימציות */
+        .fade-in-section { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in-section.is-visible { opacity: 1; transform: translateY(0); }
+
+        /* Loader Animation */
+        @keyframes loading { to { width: 100%; } }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 5px; }
+    </style>
+</head>
+<body class="bg-[#f5f1e6] text-[#1a1a1a] dark:bg-darkBg dark:text-white overflow-x-hidden">
+
+    <div id="preloader" class="fixed inset-0 z-[100] bg-[#0b0b0b] flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="relative">
+            <i data-lucide="scissors" class="w-20 h-20 text-gold animate-bounce"></i>
+        </div>
+        <h2 class="text-2xl font-black text-gold mt-4 tracking-[0.5em] animate-pulse">הקצה החותך</h2>
+        <div class="w-48 h-1 bg-gray-800 rounded-full mt-4 overflow-hidden">
+            <div class="h-full bg-gold w-0 animate-[loading_1.5s_ease-in-out_forwards]"></div>
+        </div>
+    </div>
+
+    <div id="scroll-progress" class="fixed top-0 left-0 right-0 h-1 bg-gold z-[100] origin-left scale-x-0 transition-transform duration-100"></div>
+
+    <a href="https://wa.me/972520000000" target="_blank" class="fixed bottom-24 right-4 md:bottom-8 md:right-8 bg-[#25d366] text-white p-3 md:p-4 rounded-full shadow-[0_0_20px_rgba(37,211,102,0.5)] hover:scale-110 transition z-50 flex items-center justify-center border-2 border-white" aria-label="צ'אט בווטסאפ">
+        <i data-lucide="message-circle" class="w-8 h-8"></i>
+    </a>
+
+    <div class="fixed left-4 bottom-24 md:bottom-4 z-[9999]">
+        <div id="a11y-menu" class="hidden mb-4 bg-white dark:bg-cardDark border-2 border-gold rounded-xl p-4 shadow-2xl w-72 text-right transform transition-all duration-300 origin-bottom-left">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-200 dark:border-gray-700 pb-2">
+                <h3 class="font-heading font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="accessibility"></i> כלי נגישות
+                </h3>
+                <button onclick="toggleA11y()" class="hover:bg-gray-200 dark:hover:bg-gray-800 rounded p-1"><i data-lucide="x"></i></button>
+            </div>
+            
+            <div class="space-y-3">
+                <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-800 p-2 rounded">
+                    <span class="text-sm font-bold">גודל טקסט</span>
+                    <div class="flex gap-2">
+                        <button onclick="changeFontSize(-10)" class="w-8 h-8 flex items-center justify-center bg-white dark:bg-gray-700 shadow rounded font-bold hover:bg-gold hover:text-black">-</button>
+                        <span id="font-size-display" class="w-10 text-center flex items-center justify-center">100%</span>
+                        <button onclick="changeFontSize(10)" class="w-8 h-8 flex items-center justify-center bg-white dark:bg-gray-700 shadow rounded font-bold hover:bg-gold hover:text-black">+</button>
+                    </div>
+                </div>
+                <button onclick="toggleBodyClass('high-contrast')" class="w-full flex items-center justify-between p-3 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gold hover:text-black transition-colors group">
+                    <span class="flex items-center gap-2"><i data-lucide="eye"></i> ניגודיות גבוהה</span>
+                    <i data-lucide="check-circle" class="opacity-0 group-[.active]:opacity-100"></i>
+                </button>
+                <button onclick="toggleBodyClass('highlight-links')" class="w-full flex items-center justify-between p-3 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gold hover:text-black transition-colors group">
+                    <span class="flex items-center gap-2"><i data-lucide="mouse-pointer"></i> הדגשת קישורים</span>
+                    <i data-lucide="check-circle" class="opacity-0 group-[.active]:opacity-100"></i>
+                </button>
+                <button onclick="toggleBodyClass('readable-font')" class="w-full flex items-center justify-between p-3 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gold hover:text-black transition-colors group">
+                    <span class="flex items-center gap-2"><i data-lucide="type"></i> פונט קריא</span>
+                    <i data-lucide="check-circle" class="opacity-0 group-[.active]:opacity-100"></i>
+                </button>
+                <button onclick="resetA11y()" class="w-full mt-2 text-sm text-red-500 hover:underline text-center">איפוס הגדרות</button>
+            </div>
+        </div>
+
+        <button onclick="toggleA11y()" class="bg-[#007bff] hover:bg-[#0056b3] text-white p-3 md:p-4 rounded-full shadow-lg border-2 border-white transition-transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-yellow-400" aria-label="פתח תפריט נגישות">
+            <i data-lucide="accessibility" class="w-6 h-6 md:w-8 md:h-8"></i>
+        </button>
+    </div>
+
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 py-6">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="text-3xl font-heading font-black tracking-tighter flex items-center gap-2 group">
+                <i data-lucide="scissors" class="text-gold w-8 h-8 group-hover:rotate-180 transition-transform duration-500"></i>
+                <span>הקצה<span class="text-gold">החותך</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#services" class="text-lg font-medium hover:text-gold transition-colors">שירותים</a>
+                <a href="#gallery" class="text-lg font-medium hover:text-gold transition-colors">גלריה</a>
+                <a href="#team" class="text-lg font-medium hover:text-gold transition-colors">הצוות</a>
+                <a href="#contact" class="text-lg font-medium hover:text-gold transition-colors">צור קשר</a>
+                <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition">
+                    <i id="theme-icon" data-lucide="sun" class="text-yellow-400"></i>
+                </button>
+                <a href="client_booking.html" class="bg-gradient-to-r from-gold to-darkGold text-black font-bold px-6 py-2 rounded-full hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all transform hover:-translate-y-1">
+                    הזמן תור
+                </a>
+            </div>
+
+            <button onclick="toggleMobileMenu()" class="md:hidden text-current">
+                <i data-lucide="menu" class="w-8 h-8"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-cardDark border-t dark:border-gray-800 absolute w-full top-full left-0 shadow-xl">
+            <div class="flex flex-col p-6 gap-4 text-center">
+                <a href="#services" onclick="toggleMobileMenu()" class="text-xl font-bold py-2">שירותים</a>
+                <a href="#gallery" onclick="toggleMobileMenu()" class="text-xl font-bold py-2">גלריה</a>
+                <a href="#team" onclick="toggleMobileMenu()" class="text-xl font-bold py-2">הצוות</a>
+                <a href="#contact" onclick="toggleMobileMenu()" class="text-xl font-bold py-2">צור קשר</a>
+                <a href="client_booking.html" onclick="toggleMobileMenu()" class="bg-gold text-black font-bold py-3 rounded-lg">הזמן תור עכשיו</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://static.wixstatic.com/media/0f4886_74b8e6d0a32045f1b826731a52c001f3~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/0f4886_74b8e6d0a32045f1b826731a52c001f3~mv2.jpg" alt="רקע מספרה" class="w-full h-full object-cover opacity-60">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/60 to-darkBg"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mt-20 fade-in-section is-visible">
+            <h2 class="text-xl md:text-2xl font-bold text-gold uppercase tracking-[0.3em] mb-4 animate-pulse">ברברשופ פרימיום תל אביב</h2>
+            <h1 class="font-heading text-6xl md:text-8xl font-black mb-6 drop-shadow-2xl">
+                הקצה <span class="text-transparent bg-clip-text bg-gradient-to-b from-gold to-[#8a6d1c]">החותך</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-200 mb-10 max-w-2xl mx-auto font-light leading-relaxed">
+                לא סתם תספורת. חוויה של דיוק, סטייל, וגילוח מסורתי באווירה של ג'נטלמנים אמיתיים.
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <a href="client_booking.html" class="bg-gold text-black text-xl font-bold py-4 px-10 rounded-full hover:scale-105 transition-transform shadow-[0_0_30px_rgba(212,175,55,0.4)] flex items-center justify-center gap-2">
+                    <i data-lucide="calendar"></i> הזמן תור עכשיו
+                </a>
+                <a href="#services" class="bg-transparent border-2 border-white text-white text-xl font-bold py-4 px-10 rounded-full hover:bg-white hover:text-black transition-all">
+                    השירותים שלנו
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce">
+            <i data-lucide="chevron-down" class="w-10 h-10"></i>
+        </div>
+    </section>
+
+    <div class="bg-gold text-black py-3 overflow-hidden font-bold tracking-wider relative z-20">
+        <div class="flex whitespace-nowrap gap-12 text-lg items-center animate-[marquee_20s_linear_infinite]" style="animation: marquee 25s linear infinite;">
+            <span class="flex items-center gap-2"><i data-lucide="scissors"></i> חבילת חתן פרימיום</span>
+            <span class="flex items-center gap-2"><i data-lucide="star"></i> 10% הנחה לחיילים וסטודנטים</span>
+            <span class="flex items-center gap-2">🍺 בירה קרה וקפה איכותי עלינו</span>
+            <span class="flex items-center gap-2"><i data-lucide="scissors"></i> חבילת חתן פרימיום</span>
+            <span class="flex items-center gap-2"><i data-lucide="star"></i> 10% הנחה לחיילים וסטודנטים</span>
+            <span class="flex items-center gap-2">🍺 בירה קרה וקפה איכותי עלינו</span>
+        </div>
+    </div>
+
+    <section id="services" class="py-24 px-6 max-w-7xl mx-auto fade-in-section">
+        <div class="text-center mb-16">
+            <h2 class="font-heading text-4xl md:text-5xl font-black mb-4"><span class="text-gold">///</span> המחירון שלנו</h2>
+            <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto text-lg">תספורות מותאמות אישית עם דגש על הפרטים הקטנים ביותר.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="group bg-white/50 dark:bg-cardDark/50 backdrop-blur-md border border-gray-200 dark:border-gray-700 p-8 rounded-2xl hover:border-gold transition-all duration-300 hover:shadow-2xl hover:-translate-y-2">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-heading text-2xl font-black group-hover:text-gold transition-colors">פייד מדויק</h3>
+                    <span class="bg-gold/10 text-gold font-bold px-3 py-1 rounded-lg border border-gold/20">₪120</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <div class="bg-gray-200 dark:bg-gray-700 p-1 rounded"><i data-lucide="scissors" class="w-4 h-4"></i></div>
+                    <span>45 דקות</span>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">תספורת הקלאסית שלנו, עם מעבר צבע (Fade) נקי ומדויק.</p>
+                <a href="client_booking.html" class="block text-center w-full py-3 rounded-lg border border-gold text-gold font-bold hover:bg-gold hover:text-black transition-all">בחר שירות</a>
+            </div>
+
+            <div class="group bg-white/50 dark:bg-cardDark/50 backdrop-blur-md border border-gray-200 dark:border-gray-700 p-8 rounded-2xl hover:border-gold transition-all duration-300 hover:shadow-2xl hover:-translate-y-2">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-heading text-2xl font-black group-hover:text-gold transition-colors">גילוח מלכותי</h3>
+                    <span class="bg-gold/10 text-gold font-bold px-3 py-1 rounded-lg border border-gold/20">₪100</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <div class="bg-gray-200 dark:bg-gray-700 p-1 rounded"><i data-lucide="scissors" class="w-4 h-4"></i></div>
+                    <span>30 דקות</span>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">חוויית גילוח מסורתית עם סכין, מגבות חמות ושמנים אתריים.</p>
+                <a href="client_booking.html" class="block text-center w-full py-3 rounded-lg border border-gold text-gold font-bold hover:bg-gold hover:text-black transition-all">בחר שירות</a>
+            </div>
+
+            <div class="group bg-white/50 dark:bg-cardDark/50 backdrop-blur-md border border-gray-200 dark:border-gray-700 p-8 rounded-2xl hover:border-gold transition-all duration-300 hover:shadow-2xl hover:-translate-y-2">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-heading text-2xl font-black group-hover:text-gold transition-colors">החבילה המלאה</h3>
+                    <span class="bg-gold/10 text-gold font-bold px-3 py-1 rounded-lg border border-gold/20">₪200</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <div class="bg-gray-200 dark:bg-gray-700 p-1 rounded"><i data-lucide="scissors" class="w-4 h-4"></i></div>
+                    <span>75 דקות</span>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">השילוב המושלם: תספורת פרימיום וטיפול זקן מלא.</p>
+                <a href="client_booking.html" class="block text-center w-full py-3 rounded-lg border border-gold text-gold font-bold hover:bg-gold hover:text-black transition-all">בחר שירות</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="py-24 bg-gray-100 dark:bg-[#0f0f0f] overflow-hidden fade-in-section">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="font-heading text-4xl md:text-6xl font-black mb-8 leading-tight">
+                    התוצאות מדברות <br/> <span class="text-gold underline decoration-4 underline-offset-8">בעד עצמן</span>
+                </h2>
+                <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
+                    אנחנו לא סתם מספרים, אנחנו מפסלים. הנה טעימה קטנה מהדיוק והסטייל שיוצאים מהמספרה שלנו יום יום.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                   <div class="flex flex-col gap-2"><h4 class="text-4xl font-bold text-gold">5K+</h4><span class="text-sm opacity-70">לקוחות מרוצים</span></div>
+                   <div class="flex flex-col gap-2"><h4 class="text-4xl font-bold text-gold">100%</h4><span class="text-sm opacity-70">דיוק ואחריות</span></div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="relative group overflow-hidden rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 h-48 md:h-64 cursor-pointer">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjeZg7_SCk3pnb8ugA25JoynDV-oLcEzNDVw&s" 
+                         alt="תספורת פייד" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-2">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="text-gold font-bold text-xl translate-y-4 group-hover:translate-y-0 transition-transform duration-300">Skin Fade</span>
+                    </div>
+                </div>
+
+                <div class="relative group overflow-hidden rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 h-48 md:h-64 cursor-pointer">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqskqq9MHuDO8JOKodza4LDg78pUrzNseXbw&s" 
+                         alt="עיצוב זקן" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-2">
+                     <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="text-gold font-bold text-xl translate-y-4 group-hover:translate-y-0 transition-transform duration-300">Beard Trim</span>
+                    </div>
+                </div>
+
+                <div class="relative group overflow-hidden rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 h-48 md:h-64 cursor-pointer">
+                    <img src="https://static.wixstatic.com/media/980388_cb3592b9e00441a49446df2738dc44af~mv2.jpg/v1/fill/w_250,h_250,al_c,q_80,usm_0.66_1.00_0.01/980388_cb3592b9e00441a49446df2738dc44af~mv2.jpg" 
+                         alt="תספורת קלאסית" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-2">
+                     <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="text-gold font-bold text-xl translate-y-4 group-hover:translate-y-0 transition-transform duration-300">Classic Cut</span>
+                    </div>
+                </div>
+
+                <div class="relative group overflow-hidden rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 h-48 md:h-64 cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=600&auto=format&fit=crop" 
+                         alt="גילוח ועיצוב" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-2">
+                     <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="text-gold font-bold text-xl translate-y-4 group-hover:translate-y-0 transition-transform duration-300">Sharp Lines</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="team" class="py-24 px-6 max-w-7xl mx-auto fade-in-section">
+        <h2 class="font-heading text-4xl md:text-5xl font-black text-center mb-16">הצוות שלנו</h2>
+        <div class="grid md:grid-cols-2 gap-8">
+            <div class="flex flex-col md:flex-row gap-6 bg-white dark:bg-cardDark p-6 rounded-2xl shadow-lg border-l-4 border-gold hover:scale-[1.02] transition-transform">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="אדם כהן" class="w-32 h-32 rounded-xl object-cover shadow-md">
+                <div class="flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold text-gold">אדם כהן</h3>
+                    <span class="text-sm text-gray-400 uppercase tracking-widest mb-2">מאסטר ברבר</span>
+                    <p class="italic text-gray-500 dark:text-gray-300">"תספורת היא כרטיס הביקור של הגבר."</p>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row gap-6 bg-white dark:bg-cardDark p-6 rounded-2xl shadow-lg border-l-4 border-gold hover:scale-[1.02] transition-transform">
+                <img src="https://randomuser.me/api/portraits/men/44.jpg" alt="ג'יי סמית" class="w-32 h-32 rounded-xl object-cover shadow-md">
+                <div class="flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold text-gold">ג'יי סמית</h3>
+                    <span class="text-sm text-gray-400 uppercase tracking-widest mb-2">מומחה זקנים</span>
+                    <p class="italic text-gray-500 dark:text-gray-300">"הפרטים הקטנים עושים את ההבדל הגדול."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="relative py-24 bg-black text-white overflow-hidden fade-in-section">
+        <div class="max-w-7xl mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12">
+           <div>
+               <h2 class="font-heading text-5xl font-black mb-8 text-gold">בוא לבקר</h2>
+               <div class="space-y-6 text-xl">
+                   <div class="flex items-center gap-4 group">
+                       <div class="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-black transition-colors">
+                           <i data-lucide="map-pin"></i>
+                       </div>
+                       <div>
+                           <p class="font-bold">אלנבי 45, תל אביב</p>
+                           <a href="https://waze.com/ul?ll=32.066158,34.770668&navigate=yes" target="_blank" class="text-sm text-gold hover:underline flex items-center gap-1 mt-1 font-bold">
+                               <i data-lucide="navigation" class="w-4 h-4"></i> נווט עם Waze
+                           </a>
+                       </div>
+                   </div>
+                   <div class="flex items-center gap-4 group">
+                       <div class="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-black transition-colors">
+                           <i data-lucide="phone"></i>
+                       </div>
+                       <a href="tel:0520000000" class="font-bold hover:text-gold transition">052-000-0000</a>
+                   </div>
+                   <div class="mt-8 p-6 bg-[#1a1a1a] rounded-xl border border-gray-800">
+                       <h4 class="font-bold text-gold mb-2">שעות פעילות:</h4>
+                       <p>א' - ה': 09:00 - 20:00</p>
+                       <p>יום ו': 08:00 - 14:00</p>
+                   </div>
+               </div>
+           </div>
+           
+           <div class="h-[400px] bg-[#1a1a1a] rounded-2xl overflow-hidden border border-gold/30 shadow-[0_0_50px_rgba(212,175,55,0.1)]">
+               <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3380.992219808388!2d34.76847832448398!3d32.06615797396781!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x151d4b7dcd0528c3%3A0x629577df10766348!2sAllenby%20St%2045%2C%20Tel%20Aviv-Yafo!5e0!3m2!1sen!2sil!4v1700000000000!5m2!1sen!2sil" width="100%" height="100%" style="border:0; filter: grayscale(100%) invert(90%) contrast(1.2);" allowfullscreen="" loading="lazy"></iframe>
+           </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#050505] py-12 border-t border-white/5 text-center text-gray-500 mb-20 md:mb-0">
+        <div class="flex justify-center gap-6 mb-8">
+            <a href="#" class="hover:text-gold transition transform hover:scale-125"><i data-lucide="instagram"></i></a>
+            <a href="#" class="hover:text-gold transition transform hover:scale-125"><i data-lucide="facebook"></i></a>
+        </div>
+        <p>© 2025 הקצה החותך. כל הזכויות שמורות.</p>
+        <p class="text-sm mt-2">פותח ע"י ליאב שמואל</p>
+    </footer>
+
+    <div class="fixed bottom-0 left-0 w-full bg-[#1a1a1a]/95 backdrop-blur border-t border-gold/30 p-4 z-40 flex md:hidden justify-between items-center shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
+        <div class="flex flex-col">
+            <span class="text-xs text-gray-400">פנויים היום</span>
+            <span class="text-sm font-bold text-gold">פתוח עד 20:00</span>
+        </div>
+        <a href="client_booking.html" class="bg-gold text-black px-6 py-2 rounded-full font-bold shadow-lg animate-pulse">הזמן עכשיו</a>
+    </div>
+
+    <style> @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } } </style>
+
+    <script>
+        lucide.createIcons();
+
+        // Preloader Logic
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => { preloader.style.display = 'none'; }, 700);
+            }, 1500);
+        });
+
+        // Accessibility
+        const body = document.body;
+        const html = document.documentElement;
+        let currentFontSize = 100;
+
+        function toggleA11y() { document.getElementById('a11y-menu').classList.toggle('hidden'); }
+        function changeFontSize(amount) {
+            currentFontSize = Math.max(80, Math.min(150, currentFontSize + amount));
+            html.style.fontSize = currentFontSize + '%';
+            document.getElementById('font-size-display').innerText = currentFontSize + '%';
+        }
+        function toggleBodyClass(className) {
+            body.classList.toggle(className);
+            const btn = document.querySelector(`button[onclick="toggleBodyClass('${className}')"]`);
+            if(btn) btn.classList.toggle('active');
+        }
+        function resetA11y() {
+            currentFontSize = 100; html.style.fontSize = '100%';
+            document.getElementById('font-size-display').innerText = '100%';
+            body.classList.remove('high-contrast', 'highlight-links', 'readable-font');
+            document.querySelectorAll('#a11y-menu button').forEach(btn => btn.classList.remove('active'));
+        }
+
+        // Navbar & Animations
+        const navbar = document.getElementById('navbar');
+        const scrollProgress = document.getElementById('scroll-progress');
+        const themeIcon = document.getElementById('theme-icon');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white/90', 'dark:bg-black/90', 'backdrop-blur-md', 'shadow-lg', 'py-2'); navbar.classList.remove('py-6');
+            } else {
+                navbar.classList.remove('bg-white/90', 'dark:bg-black/90', 'backdrop-blur-md', 'shadow-lg', 'py-2'); navbar.classList.add('py-6');
+            }
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            scrollProgress.style.transform = `scaleX(${scrollTop / scrollHeight})`;
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in-section').forEach(section => observer.observe(section));
+
+        function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+        function toggleTheme() {
+            html.classList.toggle('dark');
+            if (html.classList.contains('dark')) { themeIcon.setAttribute('data-lucide', 'sun'); themeIcon.classList.add('text-yellow-400'); } 
+            else { themeIcon.setAttribute('data-lucide', 'moon'); themeIcon.classList.remove('text-yellow-400'); }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
